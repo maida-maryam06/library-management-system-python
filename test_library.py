@@ -6,7 +6,7 @@ from library import Library
 from book import Book
 from member import Member, PremiumMember
 from librarian import Librarian
-from transaction import Transaction
+from transaction import Transaction, LOAN_PERIOD_DAYS, FINE_PER_DAY
 from exceptions import (
     LibraryError,
     BookNotFoundError,
@@ -72,6 +72,16 @@ class TestLibraryManagementSystem(unittest.TestCase):
         no_match = self.library.search_books("nonexistent")
         self.assertEqual(no_match, [])
 
+            # Test search by complete ISBN
+        by_isbn = self.library.search_books("222")
+        self.assertEqual(len(by_isbn), 1)
+        self.assertEqual(by_isbn[0].title, "1984")
+
+        # Test search by partial ISBN
+        by_partial_isbn = self.library.search_books("11")
+        self.assertEqual(len(by_partial_isbn), 1)
+        self.assertEqual(by_partial_isbn[0].title, "Dune")
+        
     def test_04_borrow_book_success(self):
         transaction = self.library.borrow_book("M1", "111")
 
@@ -170,6 +180,58 @@ class TestLibraryManagementSystem(unittest.TestCase):
         with self.assertRaises(ValueError):
             Librarian("", "No ID", "x@example.com", "morning")
 
+
+class TestTransactionPreventiveMaintenance(unittest.TestCase):
+    """CR-4 regression tests for existing transaction rules."""
+
+    def test_11_transaction_due_date_uses_loan_period_constant(self):
+        transaction = Transaction(
+            transaction_id="CR4-001",
+            member_id="M1",
+            isbn="111",
+            borrow_date="2026-01-01",
+        )
+
+        expected_due_date = date(2026, 1, 1) + timedelta(days=LOAN_PERIOD_DAYS)
+        self.assertEqual(transaction.due_date, expected_due_date.isoformat())
+
+    def test_12_transaction_overdue_boundary_and_returned_status(self):
+        transaction = Transaction(
+            transaction_id="CR4-002",
+            member_id="M1",
+            isbn="222",
+            borrow_date="2026-01-01",
+        )
+
+        due_date = date.fromisoformat(transaction.due_date)
+
+        self.assertFalse(transaction.is_overdue(as_of=due_date))
+        self.assertTrue(transaction.is_overdue(as_of=due_date + timedelta(days=1)))
+
+        transaction.mark_returned(return_on=due_date + timedelta(days=1))
+        self.assertFalse(transaction.is_overdue(as_of=due_date + timedelta(days=2)))
+
+    def test_13_transaction_fine_boundaries_and_daily_rate(self):
+        transaction = Transaction(
+            transaction_id="CR4-003",
+            member_id="M1",
+            isbn="333",
+            borrow_date="2026-01-01",
+        )
+
+        due_date = date.fromisoformat(transaction.due_date)
+
+        self.assertEqual(transaction.calculate_fine(return_on=due_date), 0.0)
+
+        self.assertEqual(
+            transaction.calculate_fine(return_on=due_date + timedelta(days=1)),
+            float(FINE_PER_DAY),
+        )
+
+        self.assertEqual(
+            transaction.calculate_fine(return_on=due_date + timedelta(days=5)),
+            float(5 * FINE_PER_DAY),
+        )
 
 if __name__ == "__main__":
     unittest.main()

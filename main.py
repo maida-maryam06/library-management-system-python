@@ -1,4 +1,5 @@
 from library import Library
+from transaction import CURRENCY
 from book import Book
 from member import Member, PremiumMember
 from exceptions import LibraryError
@@ -9,7 +10,7 @@ MENU_TEXT = """
 ========================================
 1. Add a book
 2. Remove a book
-3. Search books (title/author/genre)
+3. Search books (title/author/genre/ISBN)
 4. Register a member
 5. Borrow a book
 6. Return a book
@@ -54,16 +55,28 @@ def handle_remove_book(library: Library) -> None:
         print(f"Error: {e}")
 
 
+
 def handle_search_books(library: Library) -> None:
-    query = input("Search query: ").strip()
+    query = input(
+        "Search by title, author, genre, or ISBN: "
+    ).strip()
+
     results = library.search_books(query)
+
     if not results:
         print("No matching books found.")
         return
+
     print(f"Found {len(results)} book(s):")
+
     for book in results:
-        print(f"  {book.isbn:<8} {book.title:<30} by {book.author:<20} "
-              f"[{book.genre}] available={book.copies_available}/{book.copies_total}")
+        print(
+            f"  {book.isbn:<8} {book.title:<30} "
+            f"by {book.author:<20} "
+            f"[{book.genre}] "
+            f"available={book.copies_available}/{book.copies_total}"
+        )
+
 
 
 def handle_register_member(library: Library) -> None:
@@ -105,7 +118,7 @@ def handle_return_book(library: Library) -> None:
         isbn = input("Book ISBN: ").strip()
         fine = library.return_book(member_id, isbn)
         if fine > 0:
-            print(f"Returned. Overdue fine: Rs. {fine:.2f}")
+            print(f"Returned. Overdue fine: {CURRENCY} {fine:.2f}")
         else:
             print("Returned on time. No fine.")
     except LibraryError as e:
@@ -121,7 +134,7 @@ def handle_overdue_books(library: Library) -> None:
     for t in overdue:
         fine = t.calculate_fine()
         print(f"  Txn {t.transaction_id} | Member {t.member_id} | ISBN {t.isbn} | "
-              f"Due {t.due_date} | Fine so far: Rs. {fine:.2f}")
+              f"Due {t.due_date} | Fine so far: {CURRENCY} {fine:.2f}")
 
 
 def handle_list_books(library: Library) -> None:
@@ -142,8 +155,15 @@ def handle_list_members(library: Library) -> None:
               f"borrowed={len(member.borrowed_books)}/{member.BORROW_LIMIT}")
 
 
+
 def main():
-    library = Library("City Central Library", "12 Library Road, Lahore")
+
+    try:
+        library = Library("City Central Library", "King Fahd Road, Riyadh")
+    except LibraryError as e:
+        print(f"Error: {e}")
+        return
+
     print(f"Loaded {len(library.books)} book(s) and {len(library.members)} member(s) "
           f"from {library.data_file}")
 

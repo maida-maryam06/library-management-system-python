@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 
 LOAN_PERIOD_DAYS = 14   # Books are due back 14 days after borrowing
 FINE_PER_DAY = 10       # Rs. 10 per day late, charged after the loan period
+CURRENCY = "SAR"
 
 
 class Transaction:

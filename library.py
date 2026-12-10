@@ -4,7 +4,7 @@ from datetime import date
 
 from book import Book
 from member import Member, PremiumMember
-from transaction import Transaction
+from transaction import Transaction, CURRENCY
 from exceptions import (
     LibraryError,
     BookNotFoundError,
@@ -40,8 +40,11 @@ class Library:
         try:
             with open(self.data_file, "r", encoding="utf-8") as f:
                 raw = json.load(f)
-        except (json.JSONDecodeError, OSError):
-            return
+            except (json.JSONDecodeError, OSError) as e:
+                raise LibraryError(
+                    f"Cannot read data file '{self.data_file}'. "
+                    "Fix or restore it before running the system."
+                ) from e
 
         self.name = raw.get("name", self.name)
         self.address = raw.get("address", self.address)
@@ -221,7 +224,8 @@ class Library:
                 projected_fine = t.calculate_fine()
                 lines.append(
                     f"  Txn {t.transaction_id} | Member {t.member_id} | "
-                    f"ISBN {t.isbn} | Due {t.due_date} | Fine so far: Rs. {projected_fine:.2f}"
+                    f"ISBN {t.isbn} | Due {t.due_date} | "
+                    f"Fine so far: {CURRENCY} {projected_fine:.2f}"
                 )
         lines.append("=" * 50)
 

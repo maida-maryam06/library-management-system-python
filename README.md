@@ -1,194 +1,131 @@
-# Library Management System (Python OOP)
+Library Management System
 
-A fully **object-oriented Library Management System** built in Python,
-demonstrating class design, inheritance, custom exceptions, and JSON
-persistence. Tracks books, members (basic/premium), borrowing,
-returning, overdue fines, and reporting through a command-line
-interface. Built as the OOP task for the Enischyo Interns Python
-Development internship program.
+A Python-based Library Management System that allows library staff to manage books, members, borrowing transactions, returns, and overdue fines through a Command-Line Interface (CLI).
 
-**Keywords:** python oop project, library management system, inheritance,
-custom exception class, JSON persistence, CLI application, unittest,
-internship project, python class design.
+This project was maintained and enhanced as part of the SW 411 – Software Maintenance and Evolution course project.
 
-## Quick start
+Features
 
-```bash
-git clone https://github.com/maida-maryam06/library-management-system.git
-cd library-management-system
+1. Book Management
+
+* Add and remove books.
+* Search for books by title, author, and genre.
+* Search using complete or partial ISBN.
+* Track book availability.
+
+2. Member Management
+
+* Register library members.
+* Support Basic and Premium membership types.
+* Manage member borrowing limits.
+
+3. Borrowing and Returning
+
+* Process book borrowing and returning.
+* Record borrowing transactions.
+* Calculate overdue fines.
+
+4. Overdue Tracking
+
+* Identify overdue transactions.
+* Calculate fines based on overdue days.
+* Track returned and active transactions.
+
+5. Library Reports
+
+* Generate library reports.
+* Display registered members and book information.
+* Show the library address in Riyadh, Saudi Arabia.
+* Display fines in Saudi Riyals (SAR).
+
+6. Data Persistence
+
+* Store and retrieve library information using JSON files.
+* Preserve system data between sessions.
+* Handle damaged JSON files safely with a clear error message without modifying the damaged file.
+
+Maintenance Improvements
+
+The system was enhanced through four maintenance change requests:
+
+Type	Improvement
+Corrective	Added safe error handling for damaged library_data.json files.
+Adaptive	Updated the library address to King Fahd Road, Riyadh, and changed the fine currency to SAR.
+Perfective	Enhanced book search to support complete and partial ISBN searches.
+Preventive	Added automated regression tests to protect loan-period, overdue-status, and fine-calculation rules.
+
+Technologies Used
+
+* Python 3
+* Object-Oriented Programming (OOP)
+* JSON
+* unittest
+* Git and GitHub
+
+Getting Started
+
+Prerequisites
+
+* Python 3.x
+* Git
+
+No external Python packages are required.
+
+Installation
+
+Clone the repository:
+
+git clone https://github.com/Raghad919/library-management-system-python.git
+
+Navigate to the project directory:
+
+cd library-management-system-python
+
+Run the Application
+
 python main.py
-```
 
-No external dependencies — pure Python standard library (`json`, `os`,
-`datetime`, `unittest`).
+The application will display a command-line menu that allows library staff to perform the available library operations.
 
-## Features
+Running Tests
 
-- **Full OOP class design**, each with complete docstrings:
-  - `Book` — title, author, ISBN, genre, copy counts, published year
-  - `Member` — basic membership (max 2 borrowed books at once)
-  - `PremiumMember(Member)` — inherits from Member, raises the borrow
-    limit to 5 and **overrides** `validate_borrow()` accordingly
-  - `Librarian` — staff member with employee ID and shift
-  - `Transaction` — one borrow/return record with due date and fine
-  - `Library` — the central orchestrator owning all books, members, and transactions
-- **Custom exception hierarchy** rooted at `LibraryError`, used for
-  every error case (book/member not found, no copies available, borrow
-  limit exceeded, duplicate ISBN/member ID, returning a book never borrowed).
-- **Core `Library` methods:**
-  - `add_book()` / `remove_book()` — catalog management, with removal
-    blocked while copies are out on loan
-  - `search_books(query)` — matches title **OR** author **OR** genre, case-insensitively
-  - `borrow_book(member_id, isbn)` — validates availability and borrow
-    limit, decrements `copies_available`, appends to the member's
-    `borrowed_books`, creates a `Transaction`
-  - `return_book(member_id, isbn)` — closes the transaction, charges
-    **Rs. 10/day** fine for every day past the 14-day loan period
-  - `get_overdue_books()` — all transactions still out and past due
-  - `generate_report()` — formatted summary (catalog size, membership
-    breakdown, overdue list with running fines)
-- **JSON persistence**: on startup, `Library` loads `library_data.json`
-  (if present) and **reconstructs live objects** — including correctly
-  rebuilding `PremiumMember` instances (not generic `Member`) so the
-  5-book limit survives a restart.
-- **Interactive CLI menu** with `try/except LibraryError` handling
-  around every operation.
-- **10 unit tests** (`unittest`) covering every major method, the
-  inheritance/override behavior, the custom exceptions, and the
-  JSON round-trip.
+Run the complete test suite using:
 
-## Project structure
-
-```
-library-management-system/
-├── book.py             # Book class
-├── member.py           # Member base class + PremiumMember subclass
-├── librarian.py        # Librarian class
-├── transaction.py      # Transaction class (borrow/return/fine logic)
-├── exceptions.py        # LibraryError and subclasses
-├── library.py           # Library orchestrator (all core methods + JSON persistence)
-├── main.py              # CLI menu application
-├── test_library.py       # unittest suite (10 tests)
-└── README.md
-```
-
-`library_data.json` is created automatically the first time you run
-`main.py` and add a book or member — it is not committed empty, since
-the app generates it on first use.
-
-## Borrowing rules
-
-| Membership | Max books borrowed at once |
-|------------|------------------------------|
-| Basic      | 2                            |
-| Premium    | 5                             |
-
-- Loan period: **14 days** from the borrow date.
-- Late fine: **Rs. 10 per day** for every day past the due date (no
-  fine for on-time or early returns).
-
-## Running the app
-
-```bash
-python3 main.py
-```
-
-```
-========================================
-   LIBRARY MANAGEMENT SYSTEM
-========================================
-1. Add a book
-2. Remove a book
-3. Search books (title/author/genre)
-4. Register a member
-5. Borrow a book
-6. Return a book
-7. View overdue books
-8. Generate library report
-9. List all books
-10. List all members
-11. Exit
-========================================
-```
-
-Every action saves immediately to `library_data.json`, so you can quit
-and resume later without losing data.
-
-## Running the tests
-
-```bash
 python -m unittest test_library.py -v
-```
 
-The test suite uses a separate `test_library_data.json` file (created
-and deleted automatically in `setUp`/`tearDown`), so running the tests
-never touches your real `library_data.json`.
+Test Coverage
 
-### Actual test output
+The automated tests cover the main library operations and maintenance improvements.
 
-The following is the real output from running the test suite in this
-repo (10 tests, all passing):
+The preventive regression tests specifically verify:
 
-```
-test_01_add_book (test_library.TestLibraryManagementSystem.test_01_add_book) ... ok
-test_02_remove_book (test_library.TestLibraryManagementSystem.test_02_remove_book) ... ok
-test_03_search_books (test_library.TestLibraryManagementSystem.test_03_search_books) ... ok
-test_04_borrow_book_success (test_library.TestLibraryManagementSystem.test_04_borrow_book_success) ... ok
-test_05_borrow_book_no_copies_available (test_library.TestLibraryManagementSystem.test_05_borrow_book_no_copies_available) ... ok
-test_06_borrow_limit_basic_vs_premium (test_library.TestLibraryManagementSystem.test_06_borrow_limit_basic_vs_premium) ... ok
-test_07_return_book_on_time_and_overdue_fine (test_library.TestLibraryManagementSystem.test_07_return_book_on_time_and_overdue_fine) ... ok
-test_08_get_overdue_books (test_library.TestLibraryManagementSystem.test_08_get_overdue_books) ... ok
-test_09_persistence_save_and_load (test_library.TestLibraryManagementSystem.test_09_persistence_save_and_load) ... ok
-test_10_generate_report_and_librarian (test_library.TestLibraryManagementSystem.test_10_generate_report_and_librarian) ... ==================================================
+* Loan period is 14 days.
+* A transaction is not overdue on its due date.
+* A transaction becomes overdue the following day.
+* Returned transactions are no longer considered overdue.
+* Fine calculation is correct:
+    * 0 for the due date.
+    * 10 for one day late.
+    * 50 for five days late.
 
-LIBRARY REPORT: Test Library
-==================================================
-Address: 1 Test St
---------------------------------------------------
-Total titles in catalog: 3
-Total copies owned:      4
-Copies available now:    4
---------------------------------------------------
-Total members:           2
-  Basic members:         1
-  Premium members:       1
---------------------------------------------------
-Total transactions:      0
-Currently borrowed:      0
-Currently overdue:       0
-==================================================
-ok
+Test Results: 13 tests executed successfully. All tests passed.
 
-----------------------------------------------------------------------
-Ran 10 tests in 0.106s
+Data Storage
 
-OK
-```
+The system uses library_data.json to store library information, including book records, member records, and transaction data.
 
-## Design notes
+If the data file contains invalid JSON, the system displays an error message and stops safely without overwriting the damaged file.
 
-- **Why a separate `Transaction` class?** `borrow_book()` is required
-  to "create a Transaction record," so transactions are modeled as
-  first-class objects with their own borrow/due/return dates and fine
-  calculation, rather than as loose fields bolted onto `Member` or `Book`.
-- **Why does `PremiumMember` override `validate_borrow()` instead of just
-  changing `BORROW_LIMIT`?** Both are actually done together:
-  `BORROW_LIMIT` is a class attribute that `PremiumMember` overrides to
-  `5`, and `validate_borrow()` is overridden too so the **error message**
-  correctly says "Premium member" vs the basic message — `Library.borrow_book()`
-  calls `member.validate_borrow()` polymorphically without needing to
-  know which subclass it's dealing with.
-- **Why block `remove_book()` while copies are on loan?** Removing a
-  book that members currently have borrowed would leave their
-  `borrowed_books` lists and open `Transaction` records pointing at a
-  title that no longer exists in the catalog — an inconsistent state
-  the system actively prevents.
-- **Why is `Librarian` not a subclass of `Member`?** A librarian doesn't
-  borrow books and has a different attribute set (`employee_id`,
-  `shift`) — modeling them as siblings rather than parent/child avoids
-  inheriting irrelevant fields and methods.
+Project Information
 
+* Course: SW 411 – Software Maintenance and Evolution
+* Semester: First Semester 1448H (2026)
+* Project: Give an Old Project a Second Life
+* Programming Language: Python
+* Interface: Command-Line Interface (CLI)
 
-## License
+Team Members
 
-MIT — free to use, copy, and modify.
+* Raghad Alsemaih
+* Rania Abdullah Farhan
+* Shatha Alghamdi
